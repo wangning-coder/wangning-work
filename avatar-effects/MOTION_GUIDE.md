@@ -111,12 +111,20 @@ revealAvatarSequence(items, { delay: 90 });
 
 ```css
 .tx-avatar-sequence-item {
+  border: 2px solid #fff;
+  background: #f1f2f3;
   opacity: 0;
   transform: translateY(4px) scale(.72);
 }
 
 .tx-avatar-sequence-item.is-avatar-visible {
   animation: txAvatarEnter .34s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+[data-theme="dark"] .tx-avatar-sequence-item,
+.tx-theme-dark .tx-avatar-sequence-item {
+  border-color: #212121;
+  background: #3B3B3B;
 }
 
 @keyframes txAvatarEnter {

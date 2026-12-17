@@ -172,8 +172,41 @@
     .sequence-stage {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 24px;
       min-height: 120px;
       padding: 24px;
+    }
+    .sequence-samples {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(150px, 1fr));
+      gap: 18px;
+      flex: 1;
+      min-width: 0;
+    }
+    .sequence-sample {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid #ededf0;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .sequence-sample.is-dark {
+      border-color: #363636;
+      background: #2B2B2B;
+    }
+    .sequence-theme-label {
+      flex: none;
+      color: #90949b;
+      font-size: 10px;
+      line-height: 16px;
+      white-space: nowrap;
+    }
+    .sequence-sample.is-dark .sequence-theme-label {
+      color: #d0d0d0;
     }
     .sequence-stack { display: flex; align-items: center; padding-left: 2px; }
     .sequence-item {
@@ -183,9 +216,7 @@
       width: 32px;
       height: 32px;
       margin-left: -8px;
-      border: 2px solid #fff;
       border-radius: 50%;
-      background: #f1f2f3;
     }
     .sequence-item:first-child { margin-left: 0; }
     .sequence-item tianxi-avatar { width: 28px !important; height: 28px !important; }
@@ -193,7 +224,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-left: 20px;
+      flex: none;
     }
 
     .state-grid {
@@ -291,15 +322,17 @@
       .metric dd { font-size: 19px; }
       .api-copy { padding: 18px 16px; }
       .api-code { padding: 18px 16px; }
-      .sequence-stage { min-height: 100px; padding: 18px 16px; }
+      .sequence-stage { align-items: stretch; flex-direction: column; min-height: 100px; padding: 18px 16px; }
+      .sequence-samples { width: 100%; }
+      .sequence-actions { margin-left: 0; }
       .state-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 14px; }
       .assignment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .page-footer { flex-direction: column; gap: 4px; }
     }
 
     @media (max-width: 390px) {
-      .sequence-stage { align-items: flex-start; flex-direction: column; gap: 14px; }
-      .sequence-actions { margin-left: 0; }
+      .sequence-stage { gap: 14px; }
+      .sequence-samples { grid-template-columns: 1fr; }
       .state-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .assignment-grid { grid-template-columns: 1fr; }
     }
@@ -382,7 +415,16 @@ avatar.setExpanded(true);</pre>
     </div>
     <section class="sequence-panel">
       <div class="sequence-stage">
-        <div class="sequence-stack" id="sequence-stack" aria-label="收起态头像依次出现"></div>
+        <div class="sequence-samples">
+          <div class="sequence-sample">
+            <span class="sequence-theme-label">浅色主题</span>
+            <div class="sequence-stack" id="sequence-stack-light" aria-label="浅色主题收起态头像"></div>
+          </div>
+          <div class="sequence-sample is-dark" data-theme="dark">
+            <span class="sequence-theme-label">深色主题</span>
+            <div class="sequence-stack" id="sequence-stack-dark" aria-label="深色主题收起态头像"></div>
+          </div>
+        </div>
         <div class="sequence-actions">
           <button class="button" type="button" id="replay-sequence">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -425,7 +467,7 @@ avatar.setExpanded(true);</pre>
 
     await customElements.whenDefined('tianxi-avatar');
 
-    const sequenceStack = document.querySelector('#sequence-stack');
+    const sequenceStacks = [...document.querySelectorAll('.sequence-stack')];
     const stateGrid = document.querySelector('#state-grid');
     const assignmentGrid = document.querySelector('#assignment-grid');
     let cancelSequence = null;
@@ -440,23 +482,26 @@ avatar.setExpanded(true);</pre>
 
     function buildSequence() {
       for (let index = 1; index <= 5; index += 1) {
-        const item = document.createElement('span');
-        item.className = 'sequence-item tx-avatar-sequence-item';
-        const avatar = document.createElement('tianxi-avatar');
-        avatar.setAttribute('avatar-key', `runtime-${index}`);
-        avatar.setAttribute('state', 'working');
-        avatar.setAttribute('size', '28');
-        item.appendChild(avatar);
-        sequenceStack.appendChild(item);
+        sequenceStacks.forEach(stack => {
+          const item = document.createElement('span');
+          item.className = 'sequence-item tx-avatar-sequence-item';
+          const avatar = document.createElement('tianxi-avatar');
+          avatar.setAttribute('avatar-key', `runtime-${index}`);
+          avatar.setAttribute('state', 'working');
+          avatar.setAttribute('size', '28');
+          item.appendChild(avatar);
+          stack.appendChild(item);
+        });
       }
     }
 
     function replaySequence() {
       cancelSequence?.();
-      cancelSequence = revealAvatarSequence(
-        sequenceStack.querySelectorAll('.sequence-item'),
+      const cancellations = sequenceStacks.map(stack => revealAvatarSequence(
+        stack.querySelectorAll('.sequence-item'),
         { delay: 90 }
-      );
+      ));
+      cancelSequence = () => cancellations.forEach(cancel => cancel());
     }
 
     function buildStates() {
