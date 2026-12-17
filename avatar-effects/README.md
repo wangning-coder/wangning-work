@@ -19,20 +19,24 @@ vendor/boopface-LICENSE.txt
 THIRD_PARTY_NOTICES.md         第三方许可证与角色权利说明
 ```
 
-## 运行
+## 本地预览（仅用于验收）
+
+`index.html` 和 GitHub Pages 只用于查看头像、配色和动效效果，不是软件里的生产入口，也不应通过 iframe 嵌入产品。
 
 ```bash
 cd tianxi-avatar-effects-rd
 python3 -m http.server 8767
 ```
 
-打开：
+预览地址：
 
 ```text
 http://127.0.0.1:8767/index.html
 ```
 
-## 接入
+## 软件接入
+
+实际产品使用时，研发把组件和样式加载到现有前端工程中，由软件运行数据驱动 `groupKey / identity / state / expanded`。
 
 ```html
 <link rel="stylesheet" href="/path/to/tianxi-avatar.css" />
