@@ -1,17 +1,19 @@
 # 子智能体角色动效资源
 
-组件接收运行时 Agent 标识、状态和展开状态。头像外观、2D/3D、表情和 Hover 都由组件处理。
+组件接收运行时分组标识、Agent 标识、状态和展开状态。头像外观、2D/3D、表情和 Hover 都由组件处理。
 
 ## 1. 输入
 
 | 字段 | 说明 |
 | --- | --- |
-| `identity` | 稳定的 Agent 标识，用于匹配头像 |
+| `groupKey` | 当前头像分组标识，例如本轮执行 ID |
+| `identity` | 稳定的 Agent 标识，用于保持头像不变 |
 | `state` | `queued / working / retrying / done / failed` |
 | `expanded` | `false` 使用 2D，`true` 使用 3D |
 
 ```html
 <tianxi-avatar
+  group-key="runtime-group-id"
   avatar-key="agent-runtime-id"
   state="working"
   expanded
@@ -21,6 +23,7 @@
 ```js
 const avatar = document.querySelector('tianxi-avatar');
 
+avatar.setGroup('runtime-group-id');
 avatar.setIdentity('agent-runtime-id');
 avatar.setState('working');
 avatar.setExpanded(true);
@@ -40,16 +43,22 @@ avatar.setExpanded(true);
 176 种稳定头像组合
 ```
 
-新的 `identity` 第一次出现时，组件会从洗牌后的造型池自动随机分配头型和纯色。前 22 个不同标识优先使用不同头型，前 176 个不同标识使用不重复的“头型 + 纯色”组合；同一个标识在之后的状态更新和重新渲染中保持原头像。
+同一 `groupKey` 内，新的 `identity` 第一次出现时，组件会从洗牌后的造型池自动随机分配头像：
 
-如果每轮执行需要重新随机且复用了相同标识，可在新一轮开始时调用：
+1. 前 8 个头像优先保证头型和配色都不重复。
+2. 第 9–22 个头像继续保证头型不重复，8 种配色循环均衡使用。
+3. 前 176 个头像的“头型 + 配色”组合不重复。
+4. 超过 176 个后开始复用，但同一标识仍保持固定头像。
+
+如果每轮执行需要重新随机且复用了相同分组和标识，可在新一轮开始时调用：
 
 ```js
 import { resetAvatarAssignments } from './src/tianxi-avatar.js';
-resetAvatarAssignments();
+resetAvatarAssignments('runtime-group-id');
 ```
 
 ```js
+avatar.setGroup('runtime-group-id');
 avatar.setIdentity('agent-runtime-id');
 console.log(avatar.resolvedAppearance);
 ```
@@ -172,6 +181,7 @@ avatar.setState(state);
 ```html
 <tianxi-avatar
   id="avatar"
+  group-key="runtime-group-id"
   avatar-key="agent-runtime-id"
   state="queued"
 ></tianxi-avatar>

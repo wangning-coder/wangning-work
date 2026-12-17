@@ -34,9 +34,7 @@ const PALETTES = Object.freeze([
   { color: '#F09A8B', eyeColor: '#492821' }
 ]);
 
-const avatarAssignments = new Map();
-const usedPalettesByShape = new Map();
-let shapeBag = [];
+const groups = new Map();
 
 function shuffle(values) {
   const result = [...values];
@@ -47,18 +45,40 @@ function shuffle(values) {
   return result;
 }
 
-function refillShapeBag() {
-  shapeBag = shuffle(HEAD_VARIANTS.map((_, index) => index));
+function createGroup() {
+  return {
+    assignments: new Map(),
+    shapeBag: [],
+    colorBag: [],
+    usedPalettesByShape: new Map()
+  };
 }
 
-export function resolveAvatarAppearance(identity) {
+function getGroup(groupKey) {
+  const key = String(groupKey || 'default');
+  if (!groups.has(key)) groups.set(key, createGroup());
+  return groups.get(key);
+}
+
+function refillShapes(group) {
+  group.shapeBag = shuffle(HEAD_VARIANTS.map((_, index) => index));
+}
+
+function refillColors(group) {
+  group.colorBag = shuffle(PALETTES.map((_, index) => index));
+}
+
+export function resolveAvatarAppearance(identity, groupKey = 'default') {
+  const group = getGroup(groupKey);
   const key = String(identity || 'avatar-0');
-  const assigned = avatarAssignments.get(key);
+  const assigned = group.assignments.get(key);
   if (assigned) return assigned;
 
-  if (!shapeBag.length) refillShapeBag();
-  const head = HEAD_VARIANTS[shapeBag.pop()];
-  const usedPalettes = usedPalettesByShape.get(head.id) || new Set();
+  if (!group.shapeBag.length) refillShapes(group);
+  if (!group.colorBag.length) refillColors(group);
+
+  const head = HEAD_VARIANTS[group.shapeBag.pop()];
+  const usedPalettes = group.usedPalettesByShape.get(head.id) || new Set();
   let availablePalettes = PALETTES
     .map((_, index) => index)
     .filter(index => !usedPalettes.has(index));
@@ -67,9 +87,13 @@ export function resolveAvatarAppearance(identity) {
     availablePalettes = PALETTES.map((_, index) => index);
   }
 
-  const paletteIndex = availablePalettes[Math.floor(Math.random() * availablePalettes.length)];
+  const preferredPalette = group.colorBag.pop();
+  const paletteIndex = availablePalettes.includes(preferredPalette)
+    ? preferredPalette
+    : availablePalettes[Math.floor(Math.random() * availablePalettes.length)];
+  group.colorBag = group.colorBag.filter(index => index !== paletteIndex);
   usedPalettes.add(paletteIndex);
-  usedPalettesByShape.set(head.id, usedPalettes);
+  group.usedPalettesByShape.set(head.id, usedPalettes);
   const palette = PALETTES[paletteIndex];
   const appearance = Object.freeze({
     ...head,
@@ -77,12 +101,11 @@ export function resolveAvatarAppearance(identity) {
     shapeOptions: Object.freeze({ ...(head.shapeOptions || {}) }),
     ...palette
   });
-  avatarAssignments.set(key, appearance);
+  group.assignments.set(key, appearance);
   return appearance;
 }
 
-export function resetAvatarAssignments() {
-  avatarAssignments.clear();
-  usedPalettesByShape.clear();
-  shapeBag = [];
+export function resetAvatarAssignments(groupKey) {
+  if (groupKey == null) groups.clear();
+  else groups.delete(String(groupKey));
 }

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>子智能体角色动效资源</title>
-  <link rel="stylesheet" href="./src/tianxi-avatar.css?v=0.2.1" />
+  <link rel="stylesheet" href="./src/tianxi-avatar.css?v=0.2.2" />
   <style>
     :root {
       color-scheme: light;
@@ -387,8 +387,9 @@
     <section class="api-band">
       <div class="api-copy">
         <h2>组件参数</h2>
-        <p>标识用于稳定匹配头像；状态控制自动动效；展开状态控制 2D/3D 和等待动作。</p>
+        <p><code>group-key</code> 用于约束同一组头像的造型和配色；状态控制自动动效；展开状态控制 2D/3D。</p>
         <ul class="api-points">
+          <li><code>group-key</code>：同组头像共享随机分配规则，前 8 个造型和颜色都不重复</li>
           <li><code>identity</code>：运行时 Agent 标识，首次出现时随机分配并保持稳定</li>
           <li><code>state</code>：`queued / working / retrying / done / failed`</li>
           <li><code>expanded</code>：收起为 2D，展开为 3D</li>
@@ -396,11 +397,13 @@
       </div>
       <div class="api-code">
         <pre>&lt;tianxi-avatar
+  group-key="runtime-group-id"
   avatar-key="agent-runtime-id"
   state="working"
   expanded
 &gt;&lt;/tianxi-avatar&gt;
 
+avatar.setGroup('runtime-group-id');
 avatar.setIdentity('agent-runtime-id');
 avatar.setState('working');
 avatar.setExpanded(true);</pre>
@@ -450,7 +453,7 @@ avatar.setExpanded(true);</pre>
     <div class="section-head">
       <div>
         <h2>自动头像匹配示例</h2>
-        <p>不同运行时标识会自动随机分配不同头型与纯色组合。</p>
+        <p>同一组前 8 个标识的头型和配色都不重复。</p>
       </div>
     </div>
     <section class="assignment-grid" id="assignment-grid" aria-label="自动头像匹配示例"></section>
@@ -462,8 +465,8 @@ avatar.setExpanded(true);</pre>
   </main>
 
   <script type="module">
-    import './src/tianxi-avatar.js?v=12';
-    import { AVATAR_STATES, applyAvatarState, revealAvatarSequence } from './src/avatar-motion-adapter.js?v=12';
+    import './src/tianxi-avatar.js?v=13';
+    import { AVATAR_STATES, applyAvatarState, revealAvatarSequence } from './src/avatar-motion-adapter.js?v=13';
 
     await customElements.whenDefined('tianxi-avatar');
 
@@ -486,6 +489,7 @@ avatar.setExpanded(true);</pre>
           const item = document.createElement('span');
           item.className = 'sequence-item tx-avatar-sequence-item';
           const avatar = document.createElement('tianxi-avatar');
+          avatar.setAttribute('group-key', 'sequence-demo');
           avatar.setAttribute('avatar-key', `runtime-${index}`);
           avatar.setAttribute('state', 'working');
           avatar.setAttribute('size', '28');
@@ -510,6 +514,7 @@ avatar.setExpanded(true);</pre>
         button.type = 'button';
         button.className = 'state-item';
         const avatar = document.createElement('tianxi-avatar');
+        avatar.setAttribute('group-key', 'state-demo');
         avatar.setAttribute('avatar-key', `state-${state}`);
         avatar.setAttribute('size', '64');
         avatar.setAttribute('expanded', '');
@@ -530,11 +535,12 @@ avatar.setExpanded(true);</pre>
     }
 
     function buildAssignments() {
-      for (let index = 1; index <= 12; index += 1) {
+      for (let index = 1; index <= 8; index += 1) {
         const identity = `runtime-${String(index).padStart(3, '0')}`;
         const item = document.createElement('div');
         item.className = 'assignment-item';
         const avatar = document.createElement('tianxi-avatar');
+        avatar.setAttribute('group-key', 'assignment-demo');
         avatar.setAttribute('avatar-key', identity);
         avatar.setAttribute('state', 'queued');
         avatar.setAttribute('size', '36');

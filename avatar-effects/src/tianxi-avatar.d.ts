@@ -32,15 +32,20 @@ export interface ResolvedAvatarAppearance {
   readonly eyeColor: string;
 }
 
-export function resolveAvatarAppearance(identity: string): ResolvedAvatarAppearance;
-export function resetAvatarAssignments(): void;
+export function resolveAvatarAppearance(
+  identity: string,
+  groupKey?: string
+): ResolvedAvatarAppearance;
+export function resetAvatarAssignments(groupKey?: string): void;
 
 export class TianxiAvatar extends HTMLElement {
   identity: string;
+  group: string;
   state: AvatarState;
   expanded: boolean;
   readonly resolvedAppearance: ResolvedAvatarAppearance;
   setIdentity(identity: string): this;
+  setGroup(groupKey: string): this;
   setState(state: AvatarState): this;
   setExpanded(expanded: boolean): this;
 }

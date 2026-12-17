@@ -13,12 +13,13 @@ export const AVATAR_STATES = Object.freeze([
 
 export class TianxiAvatar extends HTMLElement {
   static get observedAttributes() {
-    return ['avatar-key', 'state', 'expanded', 'size'];
+    return ['avatar-key', 'group-key', 'state', 'expanded', 'size'];
   }
 
   constructor() {
     super();
     this._identity = 'avatar-0';
+    this._groupKey = 'default';
     this._state = 'queued';
     this._expanded = false;
     this._size = 24;
@@ -82,6 +83,17 @@ export class TianxiAvatar extends HTMLElement {
     return this._identity;
   }
 
+  set group(value) {
+    const next = String(value || 'default');
+    this._groupKey = next;
+    if (this.getAttribute('group-key') !== next) this.setAttribute('group-key', next);
+    else if (this.isConnected) this._applyAll();
+  }
+
+  get group() {
+    return this._groupKey;
+  }
+
   set state(value) {
     const next = AVATAR_STATES.includes(value) ? value : 'queued';
     this._state = next;
@@ -106,11 +118,16 @@ export class TianxiAvatar extends HTMLElement {
   }
 
   get resolvedAppearance() {
-    return resolveAvatarAppearance(this._identity);
+    return resolveAvatarAppearance(this._identity, this._groupKey);
   }
 
   setIdentity(value) {
     this.identity = value;
+    return this;
+  }
+
+  setGroup(value) {
+    this.group = value;
     return this;
   }
 
@@ -126,6 +143,7 @@ export class TianxiAvatar extends HTMLElement {
 
   _readAttributes() {
     this._identity = this.getAttribute('avatar-key') || this._identity || 'avatar-0';
+    this._groupKey = this.getAttribute('group-key') || this._groupKey || 'default';
     const state = this.getAttribute('state') || this._state || 'queued';
     this._state = AVATAR_STATES.includes(state) ? state : 'queued';
     this._expanded = this.hasAttribute('expanded');
@@ -149,7 +167,7 @@ export class TianxiAvatar extends HTMLElement {
     await this._ready;
     if (token !== this._appearanceToken || !this._face?.isConnected) return;
 
-    const appearance = resolveAvatarAppearance(this._identity);
+    const appearance = resolveAvatarAppearance(this._identity, this._groupKey);
     const size = this._size;
     this.dataset.avatarStyle = appearance.id;
     this.style.width = `${size}px`;

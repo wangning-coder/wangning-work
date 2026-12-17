@@ -38,6 +38,7 @@ http://127.0.0.1:8767/index.html
 <script type="module" src="/path/to/tianxi-avatar.js"></script>
 
 <tianxi-avatar
+  group-key="runtime-group-id"
   avatar-key="agent-runtime-id"
   state="working"
   expanded
@@ -47,6 +48,7 @@ http://127.0.0.1:8767/index.html
 ```js
 const avatar = document.querySelector('tianxi-avatar');
 
+avatar.setGroup('runtime-group-id');
 avatar.setIdentity('agent-runtime-id');
 avatar.setState('working');
 avatar.setExpanded(true);
@@ -54,25 +56,31 @@ avatar.setExpanded(true);
 
 ## 研发输入
 
-组件只需要三个运行时值：
+组件接收四个运行时值：
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `identity` | `string` | Agent 的稳定标识，用于自动匹配头像 |
+| `groupKey` | `string` | 当前头像分组标识，例如本轮执行 ID |
+| `identity` | `string` | Agent 的稳定标识，用于保持头像不变 |
 | `state` | `AvatarState` | 控制自动动效 |
 | `expanded` | `boolean` | `false` 为收起 2D，`true` 为展开 3D |
 
-第一次遇到新的 `identity` 时，组件从洗牌后的造型池中随机取头像。前 22 个不同标识优先获得不同头型，前 176 个不同标识获得不重复的“头型 + 纯色”组合；同一标识在后续渲染和状态更新中保持原头像。
+同一 `groupKey` 内按以下优先级分配：
 
-如果不同执行轮次复用了完全相同的 Agent 标识，可在新一轮开始时清空上一轮的分配缓存：
+1. 前 8 个头像优先保证“不同头型 + 不同配色”。
+2. 第 9–22 个头像继续保证不同头型，配色按 8 色循环均衡使用。
+3. 前 176 个头像的“头型 + 配色”组合不重复。
+4. 超过 176 个后开始复用，但同一标识仍保持固定头像。
+
+如果不同执行轮次复用同一组标识，可在新一轮开始时清理该分组缓存：
 
 ```js
 import { resetAvatarAssignments } from './src/tianxi-avatar.js';
 
-resetAvatarAssignments();
+resetAvatarAssignments('runtime-group-id');
 ```
 
-如果每轮执行都由服务端生成新的 Agent 标识，则不需要调用。
+不传 `groupKey` 时使用组件内部的默认分组。
 
 ## 状态映射
 
@@ -91,14 +99,15 @@ type AvatarState = 'queued' | 'working' | 'retrying' | 'done' | 'failed';
 ## 属性 API
 
 ```html
-<tianxi-avatar avatar-key="agent-runtime-id"></tianxi-avatar>
-<tianxi-avatar avatar-key="agent-runtime-id" state="working"></tianxi-avatar>
-<tianxi-avatar avatar-key="agent-runtime-id" state="working" expanded></tianxi-avatar>
+<tianxi-avatar group-key="runtime-group-id" avatar-key="agent-runtime-id"></tianxi-avatar>
+<tianxi-avatar group-key="runtime-group-id" avatar-key="agent-runtime-id" state="working"></tianxi-avatar>
+<tianxi-avatar group-key="runtime-group-id" avatar-key="agent-runtime-id" state="working" expanded></tianxi-avatar>
 ```
 
 ## JavaScript API
 
 ```js
+avatar.setGroup('runtime-group-id');
 avatar.setIdentity('agent-runtime-id');
 avatar.setState('working');
 avatar.setExpanded(true);
@@ -107,6 +116,7 @@ avatar.setExpanded(true);
 也可以直接赋属性：
 
 ```js
+avatar.group = 'runtime-group-id';
 avatar.identity = 'agent-runtime-id';
 avatar.state = 'done';
 avatar.expanded = true;
