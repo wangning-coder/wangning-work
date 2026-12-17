@@ -1,0 +1,33 @@
+{
+  "name": "@tianxi/avatar-effects",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "子智能体角色动效资源",
+  "license": "UNLICENSED",
+  "files": [
+    "src",
+    "vendor",
+    "README.md",
+    "MOTION_GUIDE.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./src/tianxi-avatar.d.ts",
+      "default": "./src/tianxi-avatar.js"
+    },
+    "./motion": {
+      "types": "./src/avatar-motion-adapter.d.ts",
+      "default": "./src/avatar-motion-adapter.js"
+    },
+    "./styles": "./src/tianxi-avatar.css"
+  },
+  "sideEffects": [
+    "./src/tianxi-avatar.js",
+    "./src/tianxi-avatar.css"
+  ],
+  "scripts": {
+    "start": "python3 -m http.server 8767"
+  }
+}
