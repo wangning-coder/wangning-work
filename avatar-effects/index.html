@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>子智能体角色动效资源</title>
-  <link rel="stylesheet" href="./src/tianxi-avatar.css?v=0.2.2" />
+  <link rel="stylesheet" href="./src/tianxi-avatar.css?v=0.2.3" />
   <style>
     :root {
       color-scheme: light;
@@ -198,15 +198,42 @@
       border-color: #363636;
       background: #2B2B2B;
     }
+    .sequence-theme-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 126px;
+    }
     .sequence-theme-label {
-      flex: none;
       color: #90949b;
       font-size: 10px;
       line-height: 16px;
       white-space: nowrap;
     }
-    .sequence-sample.is-dark .sequence-theme-label {
+    .sequence-color {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #7f838b;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 9px;
+      line-height: 14px;
+      white-space: nowrap;
+    }
+    .sequence-color-dot {
+      width: 9px;
+      height: 9px;
+      flex: none;
+      border: 1px solid #cfd1d5;
+      border-radius: 2px;
+      background: var(--color);
+    }
+    .sequence-sample.is-dark .sequence-theme-label,
+    .sequence-sample.is-dark .sequence-color {
       color: #d0d0d0;
+    }
+    .sequence-sample.is-dark .sequence-color-dot {
+      border-color: #575757;
     }
     .sequence-stack { display: flex; align-items: center; padding-left: 2px; }
     .sequence-item {
@@ -323,7 +350,7 @@
       .api-copy { padding: 18px 16px; }
       .api-code { padding: 18px 16px; }
       .sequence-stage { align-items: stretch; flex-direction: column; min-height: 100px; padding: 18px 16px; }
-      .sequence-samples { width: 100%; }
+      .sequence-samples { width: 100%; grid-template-columns: 1fr; }
       .sequence-actions { margin-left: 0; }
       .state-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 14px; }
       .assignment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -420,11 +447,19 @@ avatar.setExpanded(true);</pre>
       <div class="sequence-stage">
         <div class="sequence-samples">
           <div class="sequence-sample">
-            <span class="sequence-theme-label">浅色主题</span>
+            <span class="sequence-theme-copy">
+              <span class="sequence-theme-label">浅色主题</span>
+              <span class="sequence-color"><i class="sequence-color-dot" style="--color:#F1F2F3"></i>背景 #F1F2F3</span>
+              <span class="sequence-color"><i class="sequence-color-dot" style="--color:#FFFFFF"></i>描边 #FFFFFF</span>
+            </span>
             <div class="sequence-stack" id="sequence-stack-light" aria-label="浅色主题收起态头像"></div>
           </div>
           <div class="sequence-sample is-dark" data-theme="dark">
-            <span class="sequence-theme-label">深色主题</span>
+            <span class="sequence-theme-copy">
+              <span class="sequence-theme-label">深色主题</span>
+              <span class="sequence-color"><i class="sequence-color-dot" style="--color:#3B3B3B"></i>背景 #3B3B3B</span>
+              <span class="sequence-color"><i class="sequence-color-dot" style="--color:#212121"></i>描边 #212121</span>
+            </span>
             <div class="sequence-stack" id="sequence-stack-dark" aria-label="深色主题收起态头像"></div>
           </div>
         </div>
