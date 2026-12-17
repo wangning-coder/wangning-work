@@ -1,7 +1,7 @@
 import '../vendor/boopface/boopface-lite.js';
-import { resolveAvatarAppearance } from './avatar-assignment.js';
+import { resolveAvatarAppearance } from './avatar-group-assignment.js';
 
-export { resetAvatarAssignments, resolveAvatarAppearance } from './avatar-assignment.js';
+export { resetAvatarAssignments, resolveAvatarAppearance } from './avatar-group-assignment.js';
 
 export const AVATAR_STATES = Object.freeze([
   'queued',

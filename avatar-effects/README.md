@@ -11,6 +11,7 @@ MOTION_GUIDE.md                完整接入与动效代码
 src/tianxi-avatar.js           自动头像 Web Component
 src/tianxi-avatar.d.ts         TypeScript 类型声明
 src/tianxi-avatar.css          尺寸、依次入场与 reduced-motion
+src/avatar-group-assignment.js 同组头像随机分配约束
 src/avatar-motion-adapter.js   状态与依次入场辅助代码
 src/avatar-motion-adapter.d.ts 类型声明
 vendor/boopface/               BoopFace Lite 0.10.3
